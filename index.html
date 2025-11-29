@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Certification Professionnelle - QAQC - Exploration Minière</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23667eea'/%3E%3Ctext x='50' y='50' font-family='Arial' font-size='40' font-weight='bold' text-anchor='middle' dy='.3em' fill='white'%3EQA%3C/text%3E%3Ctext x='50' y='75' font-family='Arial' font-size='20' text-anchor='middle' fill='white'%3EQC%3C/text%3E%3C/svg%3E" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 60px;
+        }
+        .login-screen {
+            position: fixed; inset: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 10000; animation: fadeIn 0.5s ease;
+        }
+        .login-container {
+            background: white; padding: 3rem; border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 450px; width: 90%; text-align: center;
+            animation: slideUp 0.6s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .login-header { margin-bottom: 2rem; }
+        .login-header .app-icon {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1rem; box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        .login-header .app-icon svg { width: 60px; height: 60px; }
+        .login-header h1 { color: #667eea; font-size: 1.8rem; margin-bottom: 0.5rem; }
+        .login-header p { color: #666; font-size: 0.9rem; }
+        .login-form { display: flex; flex-direction: column; gap: 1.5rem; }
+        .form-group { text-align: left; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: #333; font-weight: 500; }
+        .form-group input {
+            width: 100%; padding: 0.75rem;
+            border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+        .login-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; padding: 1rem; border-radius: 8px;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3); }
+        .login-error {
+            background: #fee; color: #c00; padding: 0.75rem; border-radius: 8px;
+            margin-bottom: 1rem; display: none; animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .container {
+            max-width: 1200px; margin: 0 auto; padding: 20px;
+            display: none; min-height: calc(100vh - 60px);
+        }
+        .container.active { display: block; }
+        .header {
+            background: white; padding: 1.5rem; border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem; display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap; gap: 1rem;
+        }
+        .header-left { display: flex; align-items: center; gap: 1rem; }
+        .header-icon {
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+        }
+        .header-text h1 { color: #333; font-size: 1.6rem; }
+        .header-text p { color: #666; font-size: 0.9rem; margin-top: 0.2rem; }
+        .user-info { display: flex; align-items: center; gap: 1rem; }
+        .user-avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: bold;
+        }
+        .logout-btn {
+            background: #ff4757; color: white; border: none;
+            padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .logout-btn:hover { background: #ff3838; }
+        .progress-tracker {
+            background: white; padding: 1.5rem; border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); margin-bottom: 2rem;
+        }
+        .progress-header {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1rem; margin-bottom: 1rem;
+        }
+        .progress-header strong { color: #333; font-size: 1.1rem; }
+        .progress-header p { color: #666; font-size: 0.9rem; margin-top: 0.3rem; }
+        .progress-percentage { font-size: 2rem; font-weight: 700; color: #667eea; }
+        .progress-bar {
+            width: 100%; height: 14px; background: #e5e7eb;
+            border-radius: 999px; overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(135deg, #667eea 0%, #10b981 100%);
+            transition: width 0.4s ease;
+        }
+        .progress-stats {
+            display: flex; flex-wrap: wrap;
+            justify-content: space-between; gap: 0.5rem;
+            margin-top: 0.8rem; font-size: 0.9rem; color: #555;
+        }
+        .footer {
+            position: fixed; left: 0; right: 0; bottom: 0;
+            background: white; padding: 1rem; text-align: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            color: #666; font-size: 0.9rem;
+        }
+        .footer strong { color: #667eea; }
+        .tabs {
+            display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap;
+        }
+        .tab-button {
+            padding: 12px 24px; background: white; border: none;
+            border-radius: 10px; cursor: pointer; font-size: 1rem;
+            font-weight: 600; color: #555; transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .tab-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15); }
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; transform: translateY(-2px);
+        }
+        .tab-button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+        .content-section {
+            display: none; background: white; padding: 30px; border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeInUp 0.5s ease; margin-bottom: 20px;
+        }
+        .content-section.active { display: block; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .content-section h2 {
+            color: #333; margin-bottom: 20px; padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        .content-section h3 { color: #444; margin: 25px 0 15px; font-size: 1.3rem; }
+        .content-section p { line-height: 1.8; color: #555; margin-bottom: 15px; }
+        .info-box {
+            background: #f8f9fa; border-left: 4px solid #667eea;
+            padding: 1.5rem; margin: 1.5rem 0; border-radius: 8px;
+        }
+        .info-box h4 { color: #667eea; margin-bottom: 0.5rem; }
+        .info-box.qa { border-left-color: #10b981; }
+        .info-box.qa h4 { color: #10b981; }
+        .info-box.qc { border-left-color: #f59e0b; }
+        .info-box.qc h4 { color: #f59e0b; }
+        .formula-box {
+            background: #f0f4ff; border: 2px solid #667eea; border-radius: 10px;
+            padding: 1.5rem; margin: 1.5rem 0; text-align: center;
+        }
+        .formula-box .formula {
+            font-family: "Courier New", monospace; font-size: 1.1rem; color: #333;
+            margin: 1rem 0; padding: 1rem; background: white; border-radius: 5px;
+        }
+        .formula-box .description { color: #666; font-size: 0.9rem; margin-top: 0.5rem; }
+        .chart-container {
+            background: white; padding: 20px; border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin: 20px 0; height: 400px; position: relative;
+        }
+        .controls {
+            display: flex; gap: 15px; margin: 20px 0; flex-wrap: wrap;
+        }
+        .control-button {
+            padding: 10px 20px; color: white; border: none;
+            border-radius: 8px; cursor: pointer; font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .control-button:hover { transform: translateY(-2px); }
+        .control-button.success { background: #10b981; }
+        .control-button.success:hover { background: #059669; }
+        .control-button.warning { background: #f59e0b; }
+        .control-button.warning:hover { background: #d97706; }
+        .control-button.danger { background: #ff4757; }
+        .control-button.danger:hover { background: #ff3838; }
+        .control-button:not(.success):not(.warning):not(.danger) { background: #667eea; }
+        .control-button:not(.success):not(.warning):not(.danger):hover { background: #5567d8; }
+        .results {
+            background: #f8f9fa; padding: 20px; border-radius: 10px;
+            margin: 20px 0; border-left: 5px solid #667eea;
+        }
+        .alert {
+            padding: 15px 20px; border-radius: 10px; margin: 15px 0;
+            display: flex; align-items: center; gap: 15px;
+        }
+        .alert.success { background: #d4edda; border-left: 5px solid #28a745; }
+        .alert.danger { background: #f8d7da; border-left: 5px solid #dc3545; }
+        .alert.warning { background: #fff3cd; border-left: 5px solid #ffc107; }
+        .alert.info { background: #e0f2fe; border-left: 5px solid #0ea5e9; }
+        .icon { font-size: 1.5rem; }
+        .icon.success { color: #28a745; }
+        .icon.danger { color: #dc3545; }
+        .icon.warning { color: #ffc107; }
+        .icon.info { color: #0ea5e9; }
+        table {
+            width: 100%; border-collapse: collapse; margin: 20px 0;
+            overflow-x: auto; display: block;
+        }
+        th, td {
+            padding: 12px; text-align: left; border-bottom: 1px solid #ddd;
+            min-width: 100px;
+        }
+        th {
+            background: #667eea; color: white; font-weight: 600;
+            position: sticky; top: 0;
+        }
+        tr:hover { background: #f5f5f5; }
+        .quiz-container { max-width: 800px; margin: 0 auto; }
+        .quiz-question {
+            background: #f8f9fa; padding: 20px; border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .quiz-question h4 { color: #333; margin-bottom: 15px; font-size: 1.1rem; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+        .quiz-options label {
+            display: flex; align-items: center; padding: 10px;
+            background: white; border-radius: 8px; cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .quiz-options label:hover { background: #e3f2fd; }
+        .quiz-options input[type="radio"] { margin-right: 10px; }
+        .submit-quiz-btn {
+            width: 100%; padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 10px;
+            font-size: 1.1rem; font-weight: 600; cursor: pointer;
+            margin-top: 20px; transition: all 0.3s ease;
+        }
+        .submit-quiz-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3); }
+        .certificate-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            padding: 30px; border-radius: 15px; text-align: center; margin-top: 20px;
+        }
+        .certificate-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white; border: none; padding: 15px 30px; border-radius: 10px;
+            font-size: 1.1rem; font-weight: 600; cursor: pointer; margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+        .certificate-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3); }
+        .quiz-score {
+            text-align: center; padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border-radius: 15px; margin-bottom: 20px;
+        }
+        .quiz-score h2 { border: none; color: white; margin-bottom: 15px; }
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .header { flex-direction: column; text-align: center; }
+            .header-left { flex-direction: column; }
+            .header-text h1 { font-size: 1.3rem; }
+            .tabs { justify-content: center; }
+            .tab-button { font-size: 0.9rem; padding: 10px 15px; }
+            table { font-size: 0.9rem; }
+            th, td { padding: 8px; min-width: 80px; }
+            .formula-box .formula { font-size: 0.9rem; padding: 0.5rem; }
+            .progress-header { flex-direction: column; align-items: flex-start; }
+            .progress-percentage { font-size: 1.5rem; }
+            .progress-stats { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="app-icon">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <text x="50" y="45" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" fill="white">QA</text>
+                        <text x="50" y="70" font-family="Arial" font-size="16" text-anchor="middle" fill="white">QC</text>
+                    </svg>
+                </div>
+                <h1>Certification Professionnelle</h1>
+                <p>QAQC - Exploration Minière<br />Formateur: Didier Ouedraogo, P.Geo.</p>
+            </div>
+            <div id="loginError" class="login-error">
+                Identifiants incorrects. Veuillez réessayer.
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username">Nom d'utilisateur</label>
+                    <input type="text" id="username" name="username" required autocomplete="username" />
+                </div>
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" name="password" required autocomplete="current-password" />
+                </div>
+                <button type="submit" class="login-btn">Se connecter</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="appContainer" class="container">
+        <div class="header">
+            <div class="header-left">
+                <div class="header-icon">
+                    <svg width="30" height="30" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <text x="50" y="45" font-family="Arial" font-size="30" font-weight="bold" text-anchor="middle" fill="white">QA</text>
+                        <text x="50" y="70" font-family="Arial" font-size="16" text-anchor="middle" fill="white">QC</text>
+                    </svg>
+                </div>
+                <div class="header-text">
+                    <h1>Certification Professionnelle - QAQC - Exploration Minière</h1>
+                    <p>Formateur: Didier Ouedraogo, P.Geo.</p>
+                </div>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <span id="userName">Utilisateur</span>
+                <button class="logout-btn" onclick="logout()">Déconnexion</button>
+            </div>
+        </div>
+
+        <div class="progress-tracker">
+            <div class="progress-header">
+                <div>
+                    <strong>Progression de la formation</strong>
+                    <p>Complétez les 5 modules pour débloquer le quiz final.</p>
+                </div>
+                <span id="progressLabel" class="progress-percentage">0%</span>
+            </div>
+            <div id="progressBarTrack" class="progress-bar" role="progressbar" aria-label="Progression de la formation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="progressFill" class="progress-bar-fill"></div>
+            </div>
+            <div class="progress-stats">
+                <span id="progressCount">0/5 modules complétés</span>
+                <span id="progressMessage">Complétez chaque onglet avant de passer au quiz.</span>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" data-tab="intro" onclick="switchTab(event, 'intro')" type="button">📖 Introduction</button>
+            <button class="tab-button" data-tab="standards" onclick="switchTab(event, 'standards')" type="button">🎯 Standards CRM</button>
+            <button class="tab-button" data-tab="blanks" onclick="switchTab(event, 'blanks')" type="button">⚪ Blancs</button>
+            <button class="tab-button" data-tab="duplicates" onclick="switchTab(event, 'duplicates')" type="button">👥 Duplicata</button>
+            <button class="tab-button" data-tab="statistics" onclick="switchTab(event, 'statistics')" type="button">📈 Statistiques</button>
+            <button class="tab-button" id="quizTabButton" data-tab="quiz" onclick="switchTab(event, 'quiz')" type="button" disabled aria-disabled="true" title="Complétez 100% de la formation pour accéder au quiz.">📝 Quiz Final</button>
+        </div>
+
+        <!-- INTRO -->
+        <div id="intro" class="content-section active">
+            <h2>Introduction au QAQC en Exploration Minière</h2>
+            <h3>Qu'est-ce que le QAQC?</h3>
+            <p>Le QAQC (Quality Assurance/Quality Control) représente l'ensemble des procédures systématiques mises en place pour garantir la fiabilité et la précision des données analytiques en exploration minière.</p>
+            <div class="info-box qa">
+                <h4>🛡️ Quality Assurance (QA) - Assurance Qualité</h4>
+                <p><strong>Définition:</strong> Ensemble des actions planifiées et systématiques nécessaires pour fournir la confiance qu'un produit ou service satisfera aux exigences de qualité.</p>
+                <p><strong>En exploration minière, le QA comprend:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Sélection et accréditation des laboratoires (ISO/IEC 17025)</li>
+                    <li>Formation du personnel de terrain et de laboratoire</li>
+                    <li>Développement de procédures opérationnelles standardisées (SOP)</li>
+                    <li>Audits réguliers des laboratoires et des processus</li>
+                    <li>Documentation et traçabilité complète de la chaîne de possession</li>
+                    <li>Planification du programme d'échantillonnage</li>
+                </ul>
+            </div>
+            <div class="info-box qc">
+                <h4>🔍 Quality Control (QC) - Contrôle Qualité</h4>
+                <p><strong>Définition:</strong> Techniques opérationnelles et activités utilisées pour vérifier que les exigences de qualité sont respectées.</p>
+                <p><strong>Le QC inclut l'insertion systématique de:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>Standards certifiés (CRM):</strong> Vérifient l'exactitude des analyses</li>
+                    <li><strong>Blancs:</strong> Détectent la contamination</li>
+                    <li><strong>Duplicata:</strong> Évaluent la précision et la reproductibilité</li>
+                    <li><strong>Analyses de contrôle:</strong> Laboratoires externes pour validation</li>
+                    <li><strong>Monitoring en temps réel:</strong> Détection rapide des anomalies de laboratoire</li>
+                </ul>
+            </div>
+            <div class="alert warning">
+                <span class="icon warning">⚠️</span>
+                <div>
+                    <strong>Importance Critique:</strong> Un programme QAQC inadéquat peut conduire à des pertes financières majeures, des poursuites judiciaires et la destruction de la réputation d'une entreprise.
+                </div>
+            </div>
+            <h3>Le Scandale Bre-X (1993-1997)</h3>
+            <p>Le scandale Bre-X reste la plus grande fraude minière de l'histoire. Cette compagnie canadienne a prétendu avoir découvert le plus grand gisement d'or au monde à Busang, en Indonésie.</p>
+            <div class="results">
+                <h4>Chronologie du Scandale:</h4>
+                <ul>
+                    <li><strong>1993:</strong> Bre-X acquiert les droits d'exploration à Busang</li>
+                    <li><strong>1995:</strong> Annonce de découvertes "spectaculaires" - 30 millions d'onces d'or</li>
+                    <li><strong>1996:</strong> Les estimations montent à 70 millions d'onces, puis 200 millions</li>
+                    <li><strong>Mars 1997:</strong> La capitalisation boursière atteint 6 milliards CAD</li>
+                    <li><strong>19 Mars 1997:</strong> Michael de Guzman, géologue en chef, "tombe" d'un hélicoptère</li>
+                    <li><strong>Mai 1997:</strong> Strathcona Mineral Services révèle l'absence d'or significatif</li>
+                    <li><strong>Conséquences:</strong> Perte totale de 6 milliards CAD, milliers d'investisseurs ruinés</li>
+                </ul>
+            </div>
+            <h3>Méthode de Fraude</h3>
+            <p>L'enquête a révélé que les échantillons avaient été "salés" avec de l'or provenant d'autres sources. Les fraudeurs ajoutaient de la poudre d'or aux échantillons de forage avant leur envoi au laboratoire. L'absence de protocoles QAQC rigoureux a permis à cette fraude de perdurer pendant des années.</p>
+            <h3>Impact sur l'Industrie</h3>
+            <p>Suite au scandale Bre-X, l'industrie minière a complètement restructuré ses pratiques:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Réglementation</th>
+                        <th>Région</th>
+                        <th>Année</th>
+                        <th>Exigences Principales</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>NI 43-101</td>
+                        <td>Canada</td>
+                        <td>2001</td>
+                        <td>Personne Qualifiée, QAQC obligatoire, divulgation standardisée</td>
+                    </tr>
+                    <tr>
+                        <td>JORC Code</td>
+                        <td>Australie</td>
+                        <td>1999 (révisé)</td>
+                        <td>Personne Compétente, protocoles QAQC stricts</td>
+                    </tr>
+                    <tr>
+                        <td>SAMREC</td>
+                        <td>Afrique du Sud</td>
+                        <td>2000</td>
+                        <td>Standards similaires au JORC</td>
+                    </tr>
+                    <tr>
+                        <td>SEC S-K 1300</td>
+                        <td>États-Unis</td>
+                        <td>2018</td>
+                        <td>Alignement avec CRIRSCO, QAQC détaillé</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>Les Trois Piliers du QAQC</h3>
+            <div class="alert success">
+                <span class="icon success">✓</span>
+                <div><strong>1. Standards (CRM):</strong> Vérifient l'exactitude des analyses.</div>
+            </div>
+            <div class="alert success">
+                <span class="icon success">✓</span>
+                <div><strong>2. Blancs:</strong> Détectent la contamination.</div>
+            </div>
+            <div class="alert success">
+                <span class="icon success">✓</span>
+                <div><strong>3. Duplicata:</strong> Évaluent la précision.</div>
+            </div>
+            <h3>Fréquence d'Insertion Recommandée</h3>
+            <p>Les standards industriels recommandent l'insertion d'échantillons de contrôle selon les fréquences suivantes:</p>
+            <ul>
+                <li>Standards CRM: 1 par 20 échantillons (5%)</li>
+                <li>Blancs: 1 par 20 échantillons (5%)</li>
+                <li>Duplicata de terrain: 1 par 20 échantillons (5%)</li>
+                <li>Duplicata de pulpe: 1 par 20 échantillons (5%)</li>
+                <li><strong>Total QAQC: 20% des échantillons soumis</strong></li>
+            </ul>
+        </div>
+
+        <!-- STANDARDS -->
+        <div id="standards" class="content-section">
+            <h2>Standards de Référence Certifiés (CRM)</h2>
+            <h3>Définition et Importance</h3>
+            <p>Les Standards de Référence Certifiés (CRM - Certified Reference Materials) sont des matériaux dont la composition est précisément connue et certifiée par des laboratoires indépendants. Ils servent à vérifier l'exactitude des analyses du laboratoire.</p>
+            <div class="controls">
+                <button class="control-button success" onclick="generateCRMData('acceptable')">✓ Générer Données Acceptables</button>
+                <button class="control-button danger" onclick="generateCRMData('bias')">✗ Générer Biais Systématique</button>
+                <button class="control-button danger" onclick="generateCRMData('drift')">⚠ Générer Dérive Temporelle</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="crmChart"></canvas>
+            </div>
+            <div id="crmResults" class="results"></div>
+            <h3>Types de Standards</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Teneur</th>
+                        <th>Usage</th>
+                        <th>Fréquence</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Haute teneur</td>
+                        <td>&gt; 2× teneur de coupure</td>
+                        <td>Vérifier exactitude zones minéralisées</td>
+                        <td>1/40 échantillons</td>
+                    </tr>
+                    <tr>
+                        <td>Teneur moyenne</td>
+                        <td>≈ teneur de coupure</td>
+                        <td>Zone critique de décision</td>
+                        <td>1/30 échantillons</td>
+                    </tr>
+                    <tr>
+                        <td>Basse teneur</td>
+                        <td>&lt; 0.5× teneur de coupure</td>
+                        <td>Vérifier limite de détection</td>
+                        <td>1/40 échantillons</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>Critères d'Acceptation</h3>
+            <div class="alert success">
+                <span class="icon success">✓</span>
+                <div>
+                    <strong>Acceptable:</strong> ±5% de la valeur certifiée pour &gt;90% des analyses<br />
+                    <strong>Attention:</strong> ±5-10% de la valeur certifiée<br />
+                    <strong>Échec:</strong> &gt;10% de la valeur certifiée ou biais systématique
+                </div>
+            </div>
+            <h3>Sources de Standards Certifiés</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fournisseur</th>
+                        <th>Pays</th>
+                        <th>Spécialité</th>
+                        <th>Prix Moyen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>OREAS</td>
+                        <td>Australie</td>
+                        <td>Or, métaux de base</td>
+                        <td>300-500 USD/kg</td>
+                    </tr>
+                    <tr>
+                        <td>CDN Resource Labs</td>
+                        <td>Canada</td>
+                        <td>Or, argent, PGE</td>
+                        <td>400-600 USD/kg</td>
+                    </tr>
+                    <tr>
+                        <td>AMIS</td>
+                        <td>Afrique du Sud</td>
+                        <td>Or, PGE, chrome</td>
+                        <td>350-550 USD/kg</td>
+                    </tr>
+                    <tr>
+                        <td>Rocklabs</td>
+                        <td>Nouvelle-Zélande</td>
+                        <td>Multi-éléments</td>
+                        <td>300-450 USD/kg</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- BLANCS -->
+        <div id="blanks" class="content-section">
+            <h2>Échantillons Blancs</h2>
+            <h3>Rôle des Blancs</h3>
+            <p>Les blancs sont des échantillons de matériel stérile (sans minéralisation) utilisés pour détecter la contamination durant la préparation et l'analyse des échantillons.</p>
+            <div class="controls">
+                <button class="control-button success" onclick="generateBlankData('clean')">✓ Pas de Contamination</button>
+                <button class="control-button danger" onclick="generateBlankData('contaminated')">✗ Contamination Détectée</button>
+                <button class="control-button warning" onclick="generateBlankData('sporadic')">⚠ Contamination Sporadique</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="blankChart"></canvas>
+            </div>
+            <div id="blankResults" class="results"></div>
+            <h3>Types de Blancs</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Insertion</th>
+                        <th>Détecte</th>
+                        <th>Action si Échec</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Blanc de terrain</td>
+                        <td>Après échantillon haute teneur</td>
+                        <td>Contamination au forage</td>
+                        <td>Nettoyer équipement</td>
+                    </tr>
+                    <tr>
+                        <td>Blanc de préparation</td>
+                        <td>Durant préparation</td>
+                        <td>Contamination au broyage</td>
+                        <td>Nettoyer broyeur</td>
+                    </tr>
+                    <tr>
+                        <td>Blanc analytique</td>
+                        <td>Par le laboratoire</td>
+                        <td>Contamination analyse</td>
+                        <td>Recalibrer instruments</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>Seuils d'Acceptation</h3>
+            <div class="alert success">
+                <span class="icon success">✓</span>
+                <div>
+                    <strong>Or:</strong> &lt; 5× limite de détection (typiquement &lt; 0.025 g/t)<br />
+                    <strong>Cuivre:</strong> &lt; 100 ppm<br />
+                    <strong>Argent:</strong> &lt; 2 ppm<br />
+                    <strong>Zinc / Plomb:</strong> &lt; 200 ppm
+                </div>
+            </div>
+            <h3>Sources de Contamination Communes</h3>
+            <ul>
+                <li><strong>Broyeur:</strong> Résidus d'échantillons précédents (surtout après haute teneur)</li>
+                <li><strong>Tamis:</strong> Particules coincées dans les mailles</li>
+                <li><strong>Équipement de forage:</strong> Boue de forage contaminée</li>
+                <li><strong>Sacs d'échantillons:</strong> Réutilisation de sacs contaminés</li>
+                <li><strong>Personnel:</strong> Bijoux en or, poussière sur vêtements</li>
+            </ul>
+        </div>
+
+        <!-- DUPLICATS -->
+        <div id="duplicates" class="content-section">
+            <h2>Échantillons Duplicata</h2>
+            <h3>Évaluation de la Précision</h3>
+            <p>Les duplicata permettent d'évaluer la précision (reproductibilité) des résultats à différentes étapes du processus d'échantillonnage et d'analyse.</p>
+            <div class="controls">
+                <button class="control-button success" onclick="generateDuplicateData('good')">✓ Bonne Précision</button>
+                <button class="control-button warning" onclick="generateDuplicateData('moderate')">⚠ Précision Modérée</button>
+                <button class="control-button danger" onclick="generateDuplicateData('poor')">✗ Mauvaise Précision</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="duplicateChart"></canvas>
+            </div>
+            <div id="duplicateResults" class="results"></div>
+            <h3>Hiérarchie des Duplicata</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Variabilité Testée</th>
+                        <th>RPD Acceptable</th>
+                        <th>Fréquence</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Duplicata de terrain</td>
+                        <td>Échantillonnage + Préparation + Analyse</td>
+                        <td>&lt; 30%</td>
+                        <td>1/20</td>
+                    </tr>
+                    <tr>
+                        <td>Duplicata de rejet grossier</td>
+                        <td>Préparation + Analyse</td>
+                        <td>&lt; 20%</td>
+                        <td>1/40</td>
+                    </tr>
+                    <tr>
+                        <td>Duplicata de pulpe</td>
+                        <td>Analyse seulement</td>
+                        <td>&lt; 10%</td>
+                        <td>1/20</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="formula-box">
+                <h4>Calcul du RPD (Relative Percent Difference)</h4>
+                <div class="formula">
+                    RPD = |Original - Duplicata| / ((Original + Duplicata) / 2) × 100%
+                </div>
+                <div class="description">
+                    Où : Original = valeur de l'échantillon original, Duplicata = valeur de l'échantillon dupliqué
+                </div>
+            </div>
+            <h3>Graphique de Précision Relative</h3>
+            <p>Le graphique Half Absolute Relative Difference (HARD) est utilisé pour évaluer la précision en fonction de la teneur:</p>
+            <ul>
+                <li><strong>HARD &lt; 10%:</strong> Excellente précision</li>
+                <li><strong>HARD 10-20%:</strong> Précision acceptable</li>
+                <li><strong>HARD &gt; 20%:</strong> Investigation requise</li>
+            </ul>
+        </div>
+
+        <!-- STATISTIQUES -->
+        <div id="statistics" class="content-section">
+            <h2>Analyses Statistiques Avancées</h2>
+            <h3>Test de Biais (Accuracy)</h3>
+            <p>L'évaluation statistique du biais utilise plusieurs méthodes pour déterminer si les différences observées sont significatives.</p>
+            <div class="controls">
+                <button class="control-button" onclick="generateBlandAltman('acceptable')">Générer Bland-Altman Acceptable</button>
+                <button class="control-button danger" onclick="generateBlandAltman('bias')">Générer avec Biais</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="blandAltmanChart"></canvas>
+            </div>
+            <div id="blandAltmanResults" class="results"></div>
+            <h3>Méthodes Statistiques et Formules</h3>
+            <div class="formula-box">
+                <h4>Test t de Student (comparaison de moyennes)</h4>
+                <div class="formula">
+                    t = (x̄₁ - x̄₂) / √(s₁²/n₁ + s₂²/n₂)
+                </div>
+                <div class="description">
+                    x̄ = moyenne, s² = variance, n = taille échantillon<br />
+                    Si |t| > t_critique → différence significative (p &lt; 0.05)
+                </div>
+            </div>
+            <div class="formula-box">
+                <h4>Test F (ANOVA - comparaison de variances)</h4>
+                <div class="formula">
+                    F = s₁² / s₂²
+                </div>
+                <div class="description">
+                    s₁² = variance du groupe 1, s₂² = variance du groupe 2<br />
+                    Si F > F_critique → variances significativement différentes
+                </div>
+            </div>
+            <div class="formula-box">
+                <h4>Coefficient de corrélation (r²)</h4>
+                <div class="formula">
+                    r = Σ[(xᵢ - x̄)(yᵢ - ȳ)] / √[Σ(xᵢ - x̄)² × Σ(yᵢ - ȳ)²]
+                </div>
+                <div class="description">
+                    r² = coefficient de détermination<br />
+                    r² > 0.90 → forte corrélation<br />
+                    r² < 0.70 → corrélation faible, investigation requise
+                </div>
+            </div>
+            <div class="formula-box">
+                <h4>Limites de contrôle (Shewhart)</h4>
+                <div class="formula">
+                    UCL = μ + 3σ<br />
+                    CL = μ<br />
+                    LCL = μ - 3σ
+                </div>
+                <div class="description">
+                    UCL = limite supérieure, CL = ligne centrale, LCL = limite inférieure<br />
+                    μ = moyenne, σ = écart-type<br />
+                    99.7% des valeurs doivent être dans [LCL, UCL]
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Méthode</th>
+                        <th>Application</th>
+                        <th>Seuil Critique</th>
+                        <th>Interprétation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Test t de Student</td>
+                        <td>Comparer moyennes (n&lt;30)</td>
+                        <td>p &lt; 0.05</td>
+                        <td>Différence significative si p&lt;0.05</td>
+                    </tr>
+                    <tr>
+                        <td>Test F (ANOVA)</td>
+                        <td>Comparer variances</td>
+                        <td>F &gt; Fcritique</td>
+                        <td>Variabilité différente entre groupes</td>
+                    </tr>
+                    <tr>
+                        <td>Régression linéaire</td>
+                        <td>Relation entre variables</td>
+                        <td>r² &gt; 0.90</td>
+                        <td>Forte corrélation si r²&gt;0.90</td>
+                    </tr>
+                    <tr>
+                        <td>Test de Wilcoxon</td>
+                        <td>Non-paramétrique</td>
+                        <td>p &lt; 0.05</td>
+                        <td>Alternative au test t</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>Graphique Thompson-Howarth</h3>
+            <p>Cette méthode évalue la précision en fonction de la teneur moyenne des paires de duplicata.</p>
+            <div class="controls">
+                <button class="control-button success" onclick="generateThompsonHowarth('good')">Excellente Précision</button>
+                <button class="control-button danger" onclick="generateThompsonHowarth('poor')">Mauvaise Précision</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="thompsonHowarthChart"></canvas>
+            </div>
+            <h3>Limites de Contrôle par Commodity</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Élément</th>
+                        <th>Biais Acceptable</th>
+                        <th>RPD Pulpe</th>
+                        <th>RPD Terrain</th>
+                        <th>Contamination Max</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Or (Au)</td>
+                        <td>±5%</td>
+                        <td>&lt;10%</td>
+                        <td>&lt;30%</td>
+                        <td>5× LOD</td>
+                    </tr>
+                    <tr>
+                        <td>Argent (Ag)</td>
+                        <td>±7%</td>
+                        <td>&lt;15%</td>
+                        <td>&lt;35%</td>
+                        <td>3× LOD</td>
+                    </tr>
+                    <tr>
+                        <td>Cuivre (Cu)</td>
+                        <td>±5%</td>
+                        <td>&lt;10%</td>
+                        <td>&lt;25%</td>
+                        <td>100 ppm</td>
+                    </tr>
+                    <tr>
+                        <td>Zinc (Zn)</td>
+                        <td>±5%</td>
+                        <td>&lt;10%</td>
+                        <td>&lt;25%</td>
+                        <td>200 ppm</td>
+                    </tr>
+                    <tr>
+                        <td>Nickel (Ni)</td>
+                        <td>±6%</td>
+                        <td>&lt;12%</td>
+                        <td>&lt;28%</td>
+                        <td>150 ppm</td>
+                    </tr>
+                    <tr>
+                        <td>Cobalt (Co)</td>
+                        <td>±7%</td>
+                        <td>&lt;15%</td>
+                        <td>&lt;30%</td>
+                        <td>50 ppm</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- QUIZ -->
+        <div id="quiz" class="content-section">
+            <h2>📝 Quiz de Certification QAQC</h2>
+            <div id="quizLockNotice" class="alert info">
+                <span class="icon info">ℹ️</span>
+                <div>
+                    <strong>Quiz verrouillé :</strong> Complétez 100% de la formation pour y accéder.
+                </div>
+            </div>
+            <div class="alert warning">
+                <span class="icon warning">⚠️</span>
+                <div>
+                    <strong>Instructions:</strong> Répondez à toutes les questions. Vous devez obtenir au moins 80% (16/20) pour recevoir le certificat.
+                </div>
+            </div>
+            <form id="quizForm" class="quiz-container" onsubmit="submitQuiz(event)" style="display: none;">
+                <div class="form-group">
+                    <label for="studentName">Nom Complet:</label>
+                    <input type="text" id="studentName" name="studentName" required placeholder="Entrez votre nom complet" />
+                </div>
+                <div class="quiz-question">
+                    <h4>1. Quel pourcentage d'échantillons QAQC est généralement recommandé dans un programme d'exploration?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q1" value="a" /> 10-15%</label>
+                        <label><input type="radio" name="q1" value="b" /> 15-20%</label>
+                        <label><input type="radio" name="q1" value="c" /> 25-30%</label>
+                        <label><input type="radio" name="q1" value="d" /> 5-10%</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>2. En quelle période s'est produit le scandale Bre-X?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q2" value="a" /> 1993-1997</label>
+                        <label><input type="radio" name="q2" value="b" /> 1988-1992</label>
+                        <label><input type="radio" name="q2" value="c" /> 2000-2004</label>
+                        <label><input type="radio" name="q2" value="d" /> 1980-1984</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>3. Quel est le seuil de corrélation acceptable pour une régression linéaire en QAQC?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q3" value="a" /> r² &gt; 0.70</label>
+                        <label><input type="radio" name="q3" value="b" /> r² &gt; 0.80</label>
+                        <label><input type="radio" name="q3" value="c" /> r² &gt; 0.90</label>
+                        <label><input type="radio" name="q3" value="d" /> r² &gt; 0.60</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>4. Quelle est la fréquence d'insertion recommandée pour les standards CRM?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q4" value="a" /> 1 sur 10</label>
+                        <label><input type="radio" name="q4" value="b" /> 1 sur 20</label>
+                        <label><input type="radio" name="q4" value="c" /> 1 sur 30</label>
+                        <label><input type="radio" name="q4" value="d" /> 1 sur 50</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>5. Que signifie NI dans NI 43-101?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q5" value="a" /> National Instrument</label>
+                        <label><input type="radio" name="q5" value="b" /> Northern Initiative</label>
+                        <label><input type="radio" name="q5" value="c" /> New Industry</label>
+                        <label><input type="radio" name="q5" value="d" /> National Investigation</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>6. Quel type de duplicata teste uniquement la précision analytique?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q6" value="a" /> Duplicata de terrain</label>
+                        <label><input type="radio" name="q6" value="b" /> Duplicata de rejet grossier</label>
+                        <label><input type="radio" name="q6" value="c" /> Duplicata de pulpe</label>
+                        <label><input type="radio" name="q6" value="d" /> Duplicata de forage</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>7. Quelle est la limite acceptable pour un blanc d'or?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q7" value="a" /> &lt; 10× limite de détection</label>
+                        <label><input type="radio" name="q7" value="b" /> &lt; 5× limite de détection</label>
+                        <label><input type="radio" name="q7" value="c" /> &lt; 3× limite de détection</label>
+                        <label><input type="radio" name="q7" value="d" /> &lt; 2× limite de détection</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>8. Que signifie RPD?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q8" value="a" /> Relative Precision Determination</label>
+                        <label><input type="radio" name="q8" value="b" /> Relative Percent Difference</label>
+                        <label><input type="radio" name="q8" value="c" /> Random Precision Distribution</label>
+                        <label><input type="radio" name="q8" value="d" /> Reference Point Deviation</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>9. Quel est le seuil HARD acceptable pour une excellente précision?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q9" value="a" /> &lt; 30%</label>
+                        <label><input type="radio" name="q9" value="b" /> &lt; 10%</label>
+                        <label><input type="radio" name="q9" value="c" /> &lt; 20%</label>
+                        <label><input type="radio" name="q9" value="d" /> &lt; 5%</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>10. Combien de niveaux de standards CRM sont recommandés au minimum?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q10" value="a" /> 1 niveau</label>
+                        <label><input type="radio" name="q10" value="b" /> 2 niveaux</label>
+                        <label><input type="radio" name="q10" value="c" /> 3 niveaux</label>
+                        <label><input type="radio" name="q10" value="d" /> 5 niveaux</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>11. Que signifie CRM dans le contexte QAQC?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q11" value="a" /> Customer Relationship Management</label>
+                        <label><input type="radio" name="q11" value="b" /> Certified Reference Material</label>
+                        <label><input type="radio" name="q11" value="c" /> Critical Resource Management</label>
+                        <label><input type="radio" name="q11" value="d" /> Core Recovery Method</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>12. Quelle méthode graphique évalue la précision en fonction de la teneur?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q12" value="a" /> Bland-Altman</label>
+                        <label><input type="radio" name="q12" value="b" /> Thompson-Howarth</label>
+                        <label><input type="radio" name="q12" value="c" /> Box-plot</label>
+                        <label><input type="radio" name="q12" value="d" /> Histogram</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>13. Quel est le biais acceptable pour l'or selon les standards industriels?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q13" value="a" /> ±10%</label>
+                        <label><input type="radio" name="q13" value="b" /> ±5%</label>
+                        <label><input type="radio" name="q13" value="c" /> ±15%</label>
+                        <label><input type="radio" name="q13" value="d" /> ±3%</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>14. Après quel type d'échantillon doit-on insérer un blanc?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q14" value="a" /> Échantillon stérile</label>
+                        <label><input type="radio" name="q14" value="b" /> Échantillon haute teneur</label>
+                        <label><input type="radio" name="q14" value="c" /> N'importe quel échantillon</label>
+                        <label><input type="radio" name="q14" value="d" /> Échantillon basse teneur</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>15. Quel est le RPD acceptable pour un duplicata de pulpe?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q15" value="a" /> &lt; 30%</label>
+                        <label><input type="radio" name="q15" value="b" /> &lt; 10%</label>
+                        <label><input type="radio" name="q15" value="c" /> &lt; 20%</label>
+                        <label><input type="radio" name="q15" value="d" /> &lt; 5%</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>16. Quelle organisation internationale établit les standards pour l'accréditation des laboratoires?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q16" value="a" /> WHO</label>
+                        <label><input type="radio" name="q16" value="b" /> ISO/IEC 17025</label>
+                        <label><input type="radio" name="q16" value="c" /> FDA</label>
+                        <label><input type="radio" name="q16" value="d" /> EPA</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>17. Quel pourcentage des standards CRM devrait tomber dans ±2 écarts-types?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q17" value="a" /> 68%</label>
+                        <label><input type="radio" name="q17" value="b" /> 95%</label>
+                        <label><input type="radio" name="q17" value="c" /> 99%</label>
+                        <label><input type="radio" name="q17" value="d" /> 90%</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>18. Qu'est-ce qu'un graphique Bland-Altman permet de détecter?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q18" value="a" /> La contamination</label>
+                        <label><input type="radio" name="q18" value="b" /> Le biais en fonction de la concentration</label>
+                        <label><input type="radio" name="q18" value="c" /> La précision temporelle</label>
+                        <label><input type="radio" name="q18" value="d" /> Les valeurs aberrantes</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>19. Que doit-on faire si un batch échoue les critères QAQC?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q19" value="a" /> Ignorer les résultats</label>
+                        <label><input type="radio" name="q19" value="b" /> Ajuster les valeurs</label>
+                        <label><input type="radio" name="q19" value="c" /> Re-analyser le batch complet</label>
+                        <label><input type="radio" name="q19" value="d" /> Changer de laboratoire</label>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h4>20. Quel est l'objectif principal d'un programme QAQC?</h4>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q20" value="a" /> Réduire les coûts d'analyse</label>
+                        <label><input type="radio" name="q20" value="b" /> Accélérer les analyses</label>
+                        <label><input type="radio" name="q20" value="c" /> Garantir la fiabilité des données</label>
+                        <label><input type="radio" name="q20" value="d" /> Satisfaire les investisseurs</label>
+                    </div>
+                </div>
+                <button type="submit" class="submit-quiz-btn">📊 SOUMETTRE LE QUIZ</button>
+            </form>
+            <div id="quizResult" style="display: none;"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Formation développée par <strong>Didier Ouedraogo, P.Geo.</strong>
+    </div>
+
+    <script>
+        const users = {
+            Didier: "Gloria",
+            edvsp: "edvsp@2025",
+            student: "student2025"
+        };
+        const learningSections = ["intro", "standards", "blanks", "duplicates", "statistics"];
+
+        let charts = {};
+        let isAuthenticated = false;
+        let currentUser = "";
+        let completedSections = new Set();
+        let lastVisitedSection = "intro";
+
+        document.getElementById("loginForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value.trim();
+
+            if (users[username] && users[username] === password) {
+                isAuthenticated = true;
+                currentUser = username;
+                document.getElementById("loginScreen").style.display = "none";
+                document.getElementById("appContainer").classList.add("active");
+                document.getElementById("userName").textContent = username;
+                document.getElementById("userAvatar").textContent = username.charAt(0).toUpperCase();
+                resetProgressState();
+            } else {
+                document.getElementById("loginError").style.display = "block";
+                setTimeout(() => {
+                    document.getElementById("loginError").style.display = "none";
+                }, 3000);
+            }
+        });
+
+        function logout() {
+            isAuthenticated = false;
+            currentUser = "";
+            completedSections.clear();
+            lastVisitedSection = "intro";
+            document.getElementById("loginScreen").style.display = "flex";
+            document.getElementById("appContainer").classList.remove("active");
+            document.getElementById("username").value = "";
+            document.getElementById("password").value = "";
+            document.getElementById("quizForm").reset();
+            document.getElementById("quizResult").style.display = "none";
+            disableQuizAccess();
+        }
+
+        function resetProgressState(customMessage = null) {
+            completedSections.clear();
+            lastVisitedSection = "intro";
+            document.getElementById("quizForm").reset();
+            document.getElementById("quizResult").style.display = "none";
+            disableQuizAccess();
+            updateProgressDisplay();
+            if (customMessage) {
+                document.getElementById("progressMessage").textContent = customMessage;
+            }
+            activateTab("intro");
+        }
+
+        function markSectionComplete(section) {
+            if (learningSections.includes(section)) {
+                completedSections.add(section);
+            }
+        }
+
+        function getProgressPercentage() {
+            return Math.round((completedSections.size / learningSections.length) * 100);
+        }
+
+        function updateProgressDisplay() {
+            const percent = getProgressPercentage();
+            document.getElementById("progressLabel").textContent = `${percent}%`;
+            document.getElementById("progressFill").style.width = `${percent}%`;
+            document.getElementById("progressBarTrack").setAttribute("aria-valuenow", percent);
+            document.getElementById("progressCount").textContent = `${completedSections.size}/${learningSections.length} modules complétés`;
+            const remaining = learningSections.length - completedSections.size;
+            document.getElementById("progressMessage").textContent =
+                remaining === 0
+                    ? "Vous pouvez maintenant accéder au quiz final."
+                    : `Encore ${remaining} module${remaining > 1 ? "s" : ""} à valider.`;
+
+            if (percent === 100) {
+                enableQuizAccess();
+            } else {
+                disableQuizAccess();
+            }
+        }
+
+        function enableQuizAccess() {
+            const quizBtn = document.getElementById("quizTabButton");
+            quizBtn.disabled = false;
+            quizBtn.removeAttribute("aria-disabled");
+            quizBtn.removeAttribute("title");
+            if (document.getElementById("quiz").classList.contains("active")) {
+                document.getElementById("quizLockNotice").style.display = "none";
+                document.getElementById("quizForm").style.display = "block";
+            }
+        }
+
+        function disableQuizAccess() {
+            const quizBtn = document.getElementById("quizTabButton");
+            quizBtn.disabled = true;
+            quizBtn.setAttribute("aria-disabled", "true");
+            quizBtn.setAttribute("title", "Complétez 100% de la formation pour accéder au quiz.");
+            document.getElementById("quizLockNotice").style.display = "block";
+            document.getElementById("quizForm").style.display = "none";
+        }
+
+        function activateTab(tabName) {
+            document.querySelectorAll(".content-section").forEach((section) => section.classList.remove("active"));
+            const targetSection = document.getElementById(tabName);
+            if (targetSection) targetSection.classList.add("active");
+
+            document.querySelectorAll(".tab-button").forEach((button) => button.classList.remove("active"));
+            const targetButton = document.querySelector(`.tab-button[data-tab="${tabName}"]`);
+            if (targetButton) targetButton.classList.add("active");
+        }
+
+        function switchTab(evt, tabName) {
+            if (!isAuthenticated) return;
+
+            if (tabName !== lastVisitedSection && learningSections.includes(lastVisitedSection)) {
+                markSectionComplete(lastVisitedSection);
+                updateProgressDisplay();
+            }
+
+            const progress = getProgressPercentage();
+            if (tabName === "quiz" && progress < 100) {
+                document.getElementById("quizLockNotice").style.display = "block";
+                document.getElementById("quizForm").style.display = "none";
+                return;
+            }
+
+            activateTab(tabName);
+            lastVisitedSection = tabName;
+
+            if (tabName === "quiz") {
+                document.getElementById("quizLockNotice").style.display = progress === 100 ? "none" : "block";
+                document.getElementById("quizForm").style.display = progress === 100 ? "block" : "none";
+            }
+        }
+
+        const correctAnswers = {
+            q1: "b",
+            q2: "a",
+            q3: "c",
+            q4: "b",
+            q5: "a",
+            q6: "c",
+            q7: "b",
+            q8: "b",
+            q9: "b",
+            q10: "c",
+            q11: "b",
+            q12: "b",
+            q13: "b",
+            q14: "b",
+            q15: "b",
+            q16: "b",
+            q17: "b",
+            q18: "b",
+            q19: "c",
+            q20: "c"
+        };
+
+        function submitQuiz(event) {
+            event.preventDefault();
+            if (!isAuthenticated) {
+                alert("Veuillez vous connecter pour soumettre le quiz");
+                return;
+            }
+            const studentName = document.getElementById("studentName").value.trim();
+            if (!studentName) {
+                alert("Veuillez entrer votre nom complet");
+                return;
+            }
+
+            let score = 0;
+            for (let i = 1; i <= 20; i++) {
+                const answer = document.querySelector(`input[name="q${i}"]:checked`);
+                if (answer && answer.value === correctAnswers[`q${i}`]) {
+                    score++;
+                }
+            }
+
+            const percentage = ((score / 20) * 100).toFixed(1);
+            const passed = score >= 16;
+            const resultDiv = document.getElementById("quizResult");
+
+            if (passed) {
+                resultDiv.innerHTML = `
+                    <div class="quiz-score">
+                        <h2>🎉 FÉLICITATIONS!</h2>
+                        <p style="font-size: 1.5em;">Score: ${score}/20 (${percentage}%)</p>
+                        <p>Vous avez réussi la certification QAQC!</p>
+                    </div>
+                    <div class="certificate-success">
+                        <h3>Certificat de Réussite Disponible</h3>
+                        <p>Félicitations ${studentName}, votre certificat est prêt!</p>
+                        <button class="certificate-btn" onclick="generateCertificate('${studentName}', ${score})">
+                            📜 TÉLÉCHARGER LE CERTIFICAT PDF
+                        </button>
+                    </div>
+                `;
+                document.getElementById("quizForm").style.display = "none";
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="alert danger">
+                        <span class="icon danger">✗</span>
+                        <div>
+                            <strong>Score: ${score}/20 (${percentage}%)</strong><br />
+                            <p>Désolé ${studentName}, vous devez obtenir au moins 80% (16/20).</p>
+                            <p>La progression a été réinitialisée. Revoyez la formation avant de retenter le quiz.</p>
+                        </div>
+                    </div>
+                `;
+                resetProgressState("Progression réinitialisée : reprenez les modules pour réactiver le quiz.");
+            }
+
+            resultDiv.style.display = "block";
+        }
+
+        function generateCertificate(name, score) {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                alert("Erreur: Bibliothèque PDF non chargée. Veuillez rafraîchir la page.");
+                return;
+            }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+            doc.setFillColor(248, 250, 255);
+            doc.rect(0, 0, 297, 210, "F");
+            doc.setDrawColor(102, 126, 234);
+            doc.setLineWidth(2);
+            doc.rect(15, 15, 267, 180);
+            doc.setDrawColor(118, 75, 162);
+            doc.setLineWidth(1);
+            doc.rect(18, 18, 261, 174);
+            doc.setFillColor(102, 126, 234);
+            doc.rect(40, 30, 217, 25, "F");
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(26);
+            doc.setFont(undefined, "bold");
+            doc.text("CERTIFICAT PROFESSIONNEL", 148.5, 45, { align: "center" });
+            doc.setTextColor(102, 126, 234);
+            doc.setFontSize(18);
+            doc.setFont(undefined, "normal");
+            doc.text("Certification Professionnelle - QAQC - Exploration Minière", 148.5, 68, { align: "center" });
+            doc.setTextColor(80, 80, 80);
+            doc.setFontSize(12);
+            doc.text("Ce certificat atteste que", 148.5, 90, { align: "center" });
+            doc.setTextColor(30, 60, 114);
+            doc.setFontSize(32);
+            doc.setFont(undefined, "bold");
+            doc.text(name.toUpperCase(), 148.5, 110, { align: "center" });
+            doc.setDrawColor(255, 193, 7);
+            doc.setLineWidth(2);
+            doc.line(70, 115, 227, 115);
+            doc.setLineWidth(1);
+            doc.line(75, 117, 222, 117);
+            doc.setTextColor(80, 80, 80);
+            doc.setFontSize(12);
+            doc.text("a complété avec succès la formation professionnelle et démontré", 148.5, 130, { align: "center" });
+            doc.text("une maîtrise exceptionnelle des principes QAQC en exploration minière", 148.5, 137, { align: "center" });
+            doc.setFillColor(255, 248, 220);
+            doc.setDrawColor(255, 193, 7);
+            doc.setLineWidth(3);
+            doc.circle(148.5, 158, 15, "FD");
+            doc.setTextColor(30, 60, 114);
+            doc.setFontSize(14);
+            doc.setFont(undefined, "bold");
+            doc.text(`${score}/20`, 148.5, 155, { align: "center" });
+            doc.setFontSize(10);
+            doc.text(`${((score / 20) * 100).toFixed(0)}%`, 148.5, 162, { align: "center" });
+            const today = new Date();
+            const dateStr = today.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" });
+            doc.setDrawColor(180, 180, 180);
+            doc.setLineWidth(0.5);
+            doc.line(50, 180, 100, 180);
+            doc.line(197, 180, 247, 180);
+            doc.setTextColor(80, 80, 80);
+            doc.setFontSize(10);
+            doc.text("Date de certification", 75, 185, { align: "center" });
+            doc.text("Formateur", 222, 185, { align: "center" });
+            doc.setTextColor(50, 50, 50);
+            doc.setFontSize(11);
+            doc.setFont(undefined, "bold");
+            doc.text(dateStr, 75, 177, { align: "center" });
+            doc.text("Didier Ouedraogo, P.Geo.", 222, 177, { align: "center" });
+            const certNumber = `QAQC-${today.getFullYear()}-${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`;
+            doc.setFillColor(102, 126, 234);
+            doc.circle(148.5, 190, 8, "F");
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(6);
+            doc.text("CERTIFIÉ", 148.5, 189, { align: "center" });
+            doc.setTextColor(100, 100, 100);
+            doc.setFontSize(8);
+            doc.text(`Numéro: ${certNumber}`, 148.5, 195, { align: "center" });
+            doc.save(`Certificat_QAQC_${name.replace(/\s+/g, "_")}.pdf`);
+        }
+
+        function getOrCreateChart(ctx, key, config) {
+            if (charts[key]) charts[key].destroy();
+            charts[key] = new Chart(ctx, config);
+        }
+
+        function generateCRMData(scenario) {
+            if (!isAuthenticated) return;
+            const canvas = document.getElementById("crmChart");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+
+            const labels = [];
+            const values = [];
+            const certified = [];
+            const upperLimit = [];
+            const lowerLimit = [];
+
+            for (let i = 1; i <= 30; i++) {
+                labels.push(`Sample ${i}`);
+                const certifiedValue = 2.5;
+                certified.push(certifiedValue);
+                upperLimit.push(certifiedValue * 1.05);
+                lowerLimit.push(certifiedValue * 0.95);
+
+                let value;
+                if (scenario === "acceptable") {
+                    value = certifiedValue + (Math.random() - 0.5) * 0.2;
+                } else if (scenario === "bias") {
+                    value = certifiedValue * 1.08 + (Math.random() - 0.5) * 0.1;
+                } else {
+                    value = certifiedValue + (i / 30) * 0.3 + (Math.random() - 0.5) * 0.15;
+                }
+                values.push(value);
+            }
+
+            getOrCreateChart(ctx, "crm", {
+                type: "line",
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: "Valeur Mesurée",
+                            data: values,
+                            borderColor: scenario === "acceptable" ? "rgba(16,185,129,1)" : "rgba(239,68,68,1)",
+                            backgroundColor: scenario === "acceptable" ? "rgba(16,185,129,0.1)" : "rgba(239,68,68,0.1)",
+                            tension: 0.1
+                        },
+                        {
+                            label: "Valeur Certifiée",
+                            data: certified,
+                            borderColor: "rgba(59,130,246,1)",
+                            borderDash: [5, 5],
+                            pointRadius: 0
+                        },
+                        {
+                            label: "Limite +5%",
+                            data: upperLimit,
+                            borderColor: "rgba(245,158,11,1)",
+                            borderDash: [2, 2],
+                            pointRadius: 0
+                        },
+                        {
+                            label: "Limite -5%",
+                            data: lowerLimit,
+                            borderColor: "rgba(245,158,11,1)",
+                            borderDash: [2, 2],
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text:
+                                "Analyse CRM - " +
+                                (scenario === "acceptable"
+                                    ? "Acceptable"
+                                    : scenario === "bias"
+                                    ? "Biais Systématique"
+                                    : "Dérive Temporelle"),
+                            font: { size: 16 }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: { display: true, text: "Teneur Au (g/t)" },
+                            min: 2.0,
+                            max: 3.0
+                        }
+                    }
+                }
+            });
+
+            updateCRMResults(values, certified[0], scenario);
+        }
+
+        function updateCRMResults(values, certified, scenario) {
+            const mean = values.reduce((a, b) => a + b, 0) / values.length;
+            const bias = (((mean - certified) / certified) * 100).toFixed(2);
+            const withinLimits = values.filter((v) => v >= certified * 0.95 && v <= certified * 1.05).length;
+            const percentage = ((withinLimits / values.length) * 100).toFixed(1);
+
+            const resultsDiv = document.getElementById("crmResults");
+            resultsDiv.innerHTML = `
+                <h4>Résultats de l'analyse CRM:</h4>
+                <ul>
+                    <li>Valeur certifiée: ${certified.toFixed(2)} g/t Au</li>
+                    <li>Moyenne mesurée: ${mean.toFixed(2)} g/t Au</li>
+                    <li>Biais: ${bias}%</li>
+                    <li>Échantillons dans ±5%: ${withinLimits}/${values.length} (${percentage}%)</li>
+                </ul>
+                ${
+                    scenario === "acceptable"
+                        ? '<div class="alert success"><span class="icon success">✓</span><div><strong>ACCEPTABLE</strong> - Biais < 5% et >90% dans les limites</div></div>'
+                        : scenario === "bias"
+                        ? '<div class="alert danger"><span class="icon danger">✗</span><div><strong>ÉCHEC</strong> - Biais systématique détecté. Re-calibration requise.</div></div>'
+                        : '<div class="alert danger"><span class="icon danger">✗</span><div><strong>ÉCHEC</strong> - Dérive temporelle détectée. Investigation immédiate requise.</div></div>'
+                }
+            `;
+        }
+
+        function generateBlankData(scenario) {
+            if (!isAuthenticated) return;
+            const canvas = document.getElementById("blankChart");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+
+            const labels = [];
+            const values = [];
+            const limit = 0.025;
+            const limitData = [];
+
+            for (let i = 1; i <= 30; i++) {
+                labels.push(`Blank ${i}`);
+                limitData.push(limit);
+                let value;
+                if (scenario === "clean") {
+                    value = Math.random() * 0.01;
+                } else if (scenario === "contaminated") {
+                    value = 0.03 + Math.random() * 0.05;
+                } else {
+                    value = Math.random() < 0.8 ? Math.random() * 0.01 : 0.03 + Math.random() * 0.03;
+                }
+                values.push(value);
+            }
+
+            getOrCreateChart(ctx, "blank", {
+                type: "scatter",
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: "Valeur Mesurée",
+                            data: values.map((v, i) => ({ x: i + 1, y: v })),
+                            backgroundColor: values.map((v) => (v > limit ? "rgba(239,68,68,0.6)" : "rgba(16,185,129,0.6)")),
+                            borderColor: values.map((v) => (v > limit ? "rgba(239,68,68,1)" : "rgba(16,185,129,1)")),
+                            pointRadius: 6
+                        },
+                        {
+                            label: "Limite Acceptable (5× LOD)",
+                            data: limitData.map((v, i) => ({ x: i + 1, y: v })),
+                            type: "line",
+                            borderColor: "rgba(245,158,11,1)",
+                            borderDash: [5, 5],
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text:
+                                "Analyse des Blancs - " +
+                                (scenario === "clean"
+                                    ? "Pas de Contamination"
+                                    : scenario === "contaminated"
+                                    ? "Contamination Sévère"
+                                    : "Contamination Sporadique"),
+                            font: { size: 16 }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: "Numéro de Blanc" },
+                            ticks: { stepSize: 1 }
+                        },
+                        y: {
+                            title: { display: true, text: "Teneur Au (g/t)" },
+                            min: 0,
+                            max: scenario === "contaminated" ? 0.1 : 0.05
+                        }
+                    }
+                }
+            });
+
+            updateBlankResults(values, limit, scenario);
+        }
+
+        function updateBlankResults(values, limit, scenario) {
+            const contaminated = values.filter((v) => v > limit).length;
+            const maxValue = Math.max(...values);
+            const percentage = ((contaminated / values.length) * 100).toFixed(1);
+
+            const resultsDiv = document.getElementById("blankResults");
+            resultsDiv.innerHTML = `
+                <h4>Résultats de l'analyse des blancs:</h4>
+                <ul>
+                    <li>Limite acceptable: ${(limit * 1000).toFixed(1)} ppb Au</li>
+                    <li>Valeur maximale détectée: ${(maxValue * 1000).toFixed(1)} ppb Au</li>
+                    <li>Blancs contaminés: ${contaminated}/${values.length} (${percentage}%)</li>
+                </ul>
+                ${
+                    scenario === "clean"
+                        ? '<div class="alert success"><span class="icon success">✓</span><div><strong>ACCEPTABLE</strong> - Aucune contamination détectée</div></div>'
+                        : scenario === "contaminated"
+                        ? '<div class="alert danger"><span class="icon danger">✗</span><div><strong>ÉCHEC</strong> - Contamination systématique. Nettoyer équipement immédiatement.</div></div>'
+                        : '<div class="alert warning"><span class="icon warning">⚠️</span><div><strong>ATTENTION</strong> - Contamination sporadique. Vérifier procédures.</div></div>'
+                }
+            `;
+        }
+
+        function generateDuplicateData(scenario) {
+            if (!isAuthenticated) return;
+            const canvas = document.getElementById("duplicateChart");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+
+            const originals = [];
+            const duplicates = [];
+
+            for (let i = 0; i < 50; i++) {
+                const original = Math.random() * 5 + 0.1;
+                originals.push(original);
+                let duplicate;
+                if (scenario === "good") {
+                    duplicate = original * (1 + (Math.random() - 0.5) * 0.1);
+                } else if (scenario === "moderate") {
+                    duplicate = original * (1 + (Math.random() - 0.5) * 0.3);
+                } else {
+                    duplicate = original * (1 + (Math.random() - 0.5) * 0.6);
+                }
+                duplicates.push(duplicate);
+            }
+
+            getOrCreateChart(ctx, "duplicate", {
+                type: "scatter",
+                data: {
+                    datasets: [
+                        {
+                            label: "Duplicata vs Original",
+                            data: originals.map((o, i) => ({ x: o, y: duplicates[i] })),
+                            backgroundColor: "rgba(59,130,246,0.6)",
+                            borderColor: "rgba(59,130,246,1)",
+                            pointRadius: 5
+                        },
+                        {
+                            label: "Ligne 1:1",
+                            data: [
+                                { x: 0, y: 0 },
+                                { x: 6, y: 6 }
+                            ],
+                            type: "line",
+                            borderColor: "rgba(107,114,128,1)",
+                            borderDash: [5, 5],
+                            pointRadius: 0
+                        },
+                        {
+                            label: "+10%",
+                            data: [
+                                { x: 0, y: 0 },
+                                { x: 6, y: 6.6 }
+                            ],
+                            type: "line",
+                            borderColor: "rgba(245,158,11,1)",
+                            borderDash: [2, 2],
+                            pointRadius: 0
+                        },
+                        {
+                            label: "-10%",
+                            data: [
+                                { x: 0, y: 0 },
+                                { x: 6, y: 5.4 }
+                            ],
+                            type: "line",
+                            borderColor: "rgba(245,158,11,1)",
+                            borderDash: [2, 2],
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text:
+                                "Analyse des Duplicata - " +
+                                (scenario === "good"
+                                    ? "Bonne Précision"
+                                    : scenario === "moderate"
+                                    ? "Précision Modérée"
+                                    : "Mauvaise Précision"),
+                            font: { size: 16 }
+                        }
+                    },
+                    scales: {
+                        x: { title: { display: true, text: "Original Au (g/t)" }, min: 0, max: 6 },
+                        y: { title: { display: true, text: "Duplicata Au (g/t)" }, min: 0, max: 6 }
+                    }
+                }
+            });
+
+            updateDuplicateResults(originals, duplicates, scenario);
+        }
+
+        function updateDuplicateResults(originals, duplicates, scenario) {
+            const rpds = originals.map((o, i) => Math.abs(o - duplicates[i]) / ((o + duplicates[i]) / 2) * 100);
+            const avgRPD = rpds.reduce((a, b) => a + b, 0) / rpds.length;
+            const within10 = rpds.filter((r) => r < 10).length;
+            const within20 = rpds.filter((r) => r < 20).length;
+
+            const resultsDiv = document.getElementById("duplicateResults");
+            resultsDiv.innerHTML = `
+                <h4>Résultats de l'analyse des duplicata:</h4>
+                <ul>
+                    <li>RPD moyen: ${avgRPD.toFixed(1)}%</li>
+                    <li>Paires avec RPD < 10%: ${within10}/${rpds.length} (${((within10 / rpds.length) * 100).toFixed(1)}%)</li>
+                    <li>Paires avec RPD < 20%: ${within20}/${rpds.length} (${((within20 / rpds.length) * 100).toFixed(1)}%)</li>
+                </ul>
+                ${
+                    scenario === "good"
+                        ? '<div class="alert success"><span class="icon success">✓</span><div><strong>EXCELLENT</strong> - Précision analytique excellente</div></div>'
+                        : scenario === "moderate"
+                        ? '<div class="alert warning"><span class="icon warning">⚠️</span><div><strong>ACCEPTABLE</strong> - Précision dans les limites acceptables</div></div>'
+                        : '<div class="alert danger"><span class="icon danger">✗</span><div><strong>ÉCHEC</strong> - Précision insuffisante. Vérifier protocoles.</div></div>'
+                }
+            `;
+        }
+
+        function generateBlandAltman(scenario) {
+            if (!isAuthenticated) return;
+            const canvas = document.getElementById("blandAltmanChart");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+
+            const data = [];
+            const diffs = [];
+
+            for (let i = 0; i < 50; i++) {
+                const val1 = Math.random() * 5 + 0.1;
+                const val2 = scenario === "acceptable" ? val1 + (Math.random() - 0.5) * 0.2 : val1 * 1.1 + (Math.random() - 0.5) * 0.2;
+                const mean = (val1 + val2) / 2;
+                const diff = val2 - val1;
+                data.push({ x: mean, y: diff });
+                diffs.push(diff);
+            }
+
+            const meanDiff = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+            const stdDiff = Math.sqrt(diffs.map((d) => Math.pow(d - meanDiff, 2)).reduce((a, b) => a + b, 0) / diffs.length);
+            const upperLimit = meanDiff + 1.96 * stdDiff;
+            const lowerLimit = meanDiff - 1.96 * stdDiff;
+
+            getOrCreateChart(ctx, "blandAltman", {
+                type: "scatter",
+                data: {
+                    datasets: [
+                        {
+                            label: "Différences",
+                            data,
+                            backgroundColor: scenario === "acceptable" ? "rgba(16,185,129,0.6)" : "rgba(239,68,68,0.6)",
+                            borderColor: scenario === "acceptable" ? "rgba(16,185,129,1)" : "rgba(239,68,68,1)",
+                            pointRadius: 5
+                        },
+                        {
+                            label: "Moyenne des différences",
+                            data: [
+                                { x: 0, y: meanDiff },
+                                { x: 6, y: meanDiff }
+                            ],
+                            type: "line",
+                            borderColor: "rgba(59,130,246,1)",
+                            borderDash: [5, 5],
+                            pointRadius: 0
+                        },
+                        {
+                            label: "+1.96 SD",
+                            data: [
+                                { x: 0, y: upperLimit },
+                                { x: 6, y: upperLimit }
+                            ],
+                            type: "line",
+                            borderColor: "rgba(245,158,11,1)",
+                            borderDash: [2, 2],
+                            pointRadius: 0
+                        },
+                        {
+                            label: "-1.96 SD",
+                            data: [
+                                { x: 0, y: lowerLimit },
+                                { x: 6, y: lowerLimit }
+                            ],
+                            type: "line",
+                            borderColor: "rgba(245,158,11,1)",
+                            borderDash: [2, 2],
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `Graphique Bland-Altman - ${scenario === "acceptable" ? "Pas de Biais" : "Biais Proportionnel"}`,
+                            font: { size: 16 }
+                        }
+                    },
+                    scales: {
+                        x: { title: { display: true, text: "Moyenne (g/t Au)" } },
+                        y: { title: { display: true, text: "Différence (g/t Au)" } }
+                    }
+                }
+            });
+
+            document.getElementById("blandAltmanResults").innerHTML = `
+                <h4>Résultats Bland-Altman:</h4>
+                <ul>
+                    <li>Biais moyen: ${meanDiff.toFixed(3)} g/t</li>
+                    <li>Limites d'agrément (95%): [${lowerLimit.toFixed(3)}, ${upperLimit.toFixed(3)}]</li>
+                    <li>Statut: ${
+                        scenario === "acceptable"
+                            ? "Aucun biais significatif (✓)"
+                            : "Biais proportionnel détecté - Calibration requise (✗)"
+                    }</li>
+                </ul>
+            `;
+        }
+
+        function generateThompsonHowarth(scenario) {
+            if (!isAuthenticated) return;
+            const canvas = document.getElementById("thompsonHowarthChart");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+
+            const data = [];
+            for (let i = 0; i < 100; i++) {
+                const mean = Math.random() * 10 + 0.1;
+                let hard;
+                if (scenario === "good") {
+                    hard = 15 / Math.sqrt(mean) + Math.random() * 5;
+                } else {
+                    hard = 30 + Math.random() * 20 - mean;
+                }
+                data.push({ x: mean, y: hard });
+            }
+
+            getOrCreateChart(ctx, "thompson", {
+                type: "scatter",
+                data: {
+                    datasets: [
+                        {
+                            label: "HARD vs Moyenne",
+                            data,
+                            backgroundColor: scenario === "good" ? "rgba(16,185,129,0.6)" : "rgba(239,68,68,0.6)",
+                            borderColor: scenario === "good" ? "rgba(16,185,129,1)" : "rgba(239,68,68,1)",
+                            pointRadius: 4
+                        },
+                        {
+                            label: "Limite 10%",
+                            data: [
+                                { x: 0, y: 10 },
+                                { x: 12, y: 10 }
+                            ],
+                            type: "line",
+                            borderColor: "rgba(245,158,11,1)",
+                            borderDash: [5, 5],
+                            pointRadius: 0
+                        },
+                        {
+                            label: "Limite 20%",
+                            data: [
+                                { x: 0, y: 20 },
+                                { x: 12, y: 20 }
+                            ],
+                            type: "line",
+                            borderColor: "rgba(239,68,68,1)",
+                            borderDash: [5, 5],
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `Graphique Thompson-Howarth - ${scenario === "good" ? "Excellente Précision" : "Précision Insuffisante"}`,
+                            font: { size: 16 }
+                        }
+                    },
+                    scales: {
+                        x: { title: { display: true, text: "Teneur Moyenne Au (g/t)" }, min: 0, max: 12 },
+                        y: { title: { display: true, text: "HARD (%)" }, min: 0, max: 50 }
+                    }
+                }
+            });
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            disableQuizAccess();
+            updateProgressDisplay();
+        });
+    </script>
+</body>
+</html>
